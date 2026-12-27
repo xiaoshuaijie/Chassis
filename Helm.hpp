@@ -579,15 +579,16 @@ class Helm
     /* 舵向差超过 90 度时反转轮电机, 减少舵向转动 */
     for (int i = 0; i < 4; i++)
     {
-      if (fabs(LibXR::CycleValue(motor_steer_feedback_[i].abs_angle - zero_[i]) -
-               target_angle_[i]) > M_PI_2)
-      {
-        motor_reverse_[i] = true;
-      }
-      else
-      {
-        motor_reverse_[i] = false;
-      }
+      const float steer_error = fabsf(
+          LibXR::CycleValue(motor_steer_feedback_[i].abs_angle - zero_[i]) -
+          target_angle_[i]);
+      motor_reverse_[i] = steer_error > M_PI_2;
+
+      /* 按劣弧优化后的舵角误差做三次余弦降速，减小转向时的侧滑 */
+      const float optimized_error =
+          motor_reverse_[i] ? static_cast<float>(M_PI) - steer_error : steer_error;
+      const float cos_error = std::max(0.0f, cosf(optimized_error));
+      target_speed_[i] *= cos_error * cos_error * cos_error;
     }
 
     /* 根据反转状态计算轮电机和舵向电机输出 */
@@ -634,7 +635,7 @@ class Helm
         wheel_out_[i] = std::clamp(power_control_data_.new_output_current_3508[i] /
                                        M3508_NM_TO_LSB_RATIO * PARAM.reduction_ratio,
                                    -4.4f, 4.4f);
-        steer_out_[i] = static_cast<float>(std ::clamp(
+        steer_out_[i] = static_cast<float>(std::clamp(
             power_control_data_.new_output_current_6020[i] / GM6020_NM_TO_LSB_RATIO * 1.0,
             -2.5, 2.5));
       }
