@@ -10,7 +10,7 @@ depends:
   ref: same-or-dev
 - id: QDU-Robomaster/CMD
   ref: same-or-dev
-- id: QDU-Robomaster/PowerControl
+- id: xiaoshuaijie/PowerControl
   ref: same-or-dev
 - id: QDU-Robomaster/Referee
   ref: same-or-dev
@@ -18,7 +18,7 @@ depends:
   ref: same-or-dev
 - id: QDU-Robomaster/Motor
   ref: same-or-dev
-- id: QDU-Robomaster/SuperPower
+- id: xiaoshuaijie/SuperPower
   ref: same-or-dev
 === END MANIFEST === */
 // clang-format on
