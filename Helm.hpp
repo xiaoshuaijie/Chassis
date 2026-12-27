@@ -238,15 +238,19 @@ class Helm
 
     thread_.Create(this, ThreadFunction, "HelmChassisThread", task_stack_depth,
                    thread_priority);
-    auto lost_ctrl_callback = LibXR::Callback<uint32_t>::Create(
+    auto relax_callback = LibXR::Callback<uint32_t>::Create(
         [](bool in_isr, Helm* helm, uint32_t event_id)
         {
           UNUSED(in_isr);
-          UNUSED(event_id);
-          helm->LostCtrl();
+          helm->SetMode(static_cast<uint32_t>(ChassisMode::RELAX));
+          if (event_id == CMD::CMD_EVENT_LOST_CTRL)
+          {
+            helm->LostCtrl();
+          }
         },
         this);
-    cmd_->GetEvent().Register(CMD::CMD_EVENT_LOST_CTRL, lost_ctrl_callback);
+    cmd_->GetEvent().Register(CMD::CMD_EVENT_LOST_CTRL, relax_callback);
+    cmd_->GetEvent().Register(CMD::CMD_EVENT_START_CTRL, relax_callback);
   }
 
   /**
@@ -264,7 +268,8 @@ class Helm
   {
     helm->mutex_.Lock();
 
-    LibXR::Topic::ASyncSubscriber<CMD::ChassisCMD> cmd_suber(helm->topic_names_.chassis_cmd);
+    LibXR::Topic::ASyncSubscriber<CMD::ChassisCMD> cmd_suber(
+        helm->topic_names_.chassis_cmd);
     LibXR::Topic::ASyncSubscriber<Referee::ChassisPack> referee_suber(
         helm->topic_names_.chassis_ref);
     LibXR::Topic::ASyncSubscriber<float> yawmotor_angle_suber("yawmotor_angle");
