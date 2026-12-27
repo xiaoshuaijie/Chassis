@@ -667,7 +667,8 @@ class Helm
   float target_omega_ = 0.0f;
 
   bool motor_reverse_[4]{false, false, false, false};
-  LibXR::CycleValue<float> zero_[4] = {1.10063124, 2.05323339, 3.2244277, 0.979446769};
+  LibXR::CycleValue<float> zero_[4] = {3.07179666f, 1.46418476f, 1.54011679f,
+                                       3.59871912f};
   float current_yaw_ = 0.0f;
   float delta_yaw_ = 0.0f;
 
