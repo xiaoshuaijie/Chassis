@@ -77,6 +77,9 @@ struct ChassisTopicNames
 #include "libxr_def.hpp"
 #include "pid.hpp"
 
+// Helm.hpp also includes this header for ChassisTopicNames.
+class Helm;
+
 /**
  * @brief 底盘控制模块：模板参数选择麦轮、全向轮或舵轮实现。
  *        Chassis control Module; the template parameter selects the mecanum,
@@ -213,6 +216,10 @@ class Chassis
    *                         Control thread stack depth, default 1536.
    * @param param 配置参数，默认值见 Param 与 ChassisParam。
    *              Configuration parameters; see Param and ChassisParam for the defaults.
+   * @param steer_zero_0 Helm 左后舵向零点 (rad)。Helm rear left steering zero (rad).
+   * @param steer_zero_1 Helm 右后舵向零点 (rad)。Helm rear right steering zero (rad).
+   * @param steer_zero_2 Helm 右前舵向零点 (rad)。Helm front right steering zero (rad).
+   * @param steer_zero_3 Helm 左前舵向零点 (rad)。Helm front left steering zero (rad).
    */
   Chassis(Motor& motor_wheel_0, Motor& motor_wheel_1, Motor& motor_wheel_2,
           Motor& motor_wheel_3, Motor* motor_steer_0, Motor* motor_steer_1,
@@ -238,35 +245,38 @@ class Chassis
                                 .thread_priority = LibXR::Thread::Priority::HIGH,
                                 .chassis_cmd_topic_name = "chassis_cmd",
                                 .chassis_ref_topic_name = "chassis_ref",
-                                .gimbal_euler_topic_name = "gimbal_euler"})
-      : chassis_(&motor_wheel_0, &motor_wheel_1, &motor_wheel_2, &motor_wheel_3,
-                 motor_steer_0, motor_steer_1, motor_steer_2, motor_steer_3, &cmd,
-                 &power_control, &referee, task_stack_depth,
-                 typename ChassisType::ChassisParam{
-                     .wheel_radius = param.chassis_param.wheel_radius,
-                     .wheel_to_center = param.chassis_param.wheel_to_center,
-                     .gravity_height = param.chassis_param.gravity_height,
-                     .reduction_ratio = param.chassis_param.reduction_ratio,
-                     .wheel_resistance = param.chassis_param.wheel_resistance,
-                     .error_compensation = param.chassis_param.error_compensation,
-                     .gravity = param.chassis_param.gravity,
-                     .length = param.chassis_param.length,
-                     .width = param.chassis_param.width,
-                     .rotor_speed_scale = param.chassis_param.rotor_speed_scale,
-                     .rotor_omega_min_scale = param.chassis_param.rotor_omega_min_scale,
-                     .rotor_buffer_low_j = param.chassis_param.rotor_buffer_low_j,
-                     .rotor_buffer_high_j = param.chassis_param.rotor_buffer_high_j,
-                     .rotor_scale_lpf_alpha = param.chassis_param.rotor_scale_lpf_alpha},
-                 param.pid_follow, param.pid_velocity_x, param.pid_velocity_y,
-                 param.pid_omega, param.pid_wheel_speed_0, param.pid_wheel_speed_1,
-                 param.pid_wheel_speed_2, param.pid_wheel_speed_3,
-                 param.pid_steer_angle_0, param.pid_steer_angle_1,
-                 param.pid_steer_angle_2, param.pid_steer_angle_3,
-                 param.pid_steer_speed_0, param.pid_steer_speed_1,
-                 param.pid_steer_speed_2, param.pid_steer_speed_3, param.thread_priority,
-                 ChassisTopicNames{.chassis_cmd = param.chassis_cmd_topic_name,
-                                   .chassis_ref = param.chassis_ref_topic_name,
-                                   .gimbal_euler = param.gimbal_euler_topic_name}),
+                                .gimbal_euler_topic_name = "gimbal_euler"},
+          float steer_zero_0 = 0.0f, float steer_zero_1 = 0.0f, float steer_zero_2 = 0.0f,
+          float steer_zero_3 = 0.0f)
+      : chassis_(MakeChassis(
+            steer_zero_0, steer_zero_1, steer_zero_2, steer_zero_3, &motor_wheel_0,
+            &motor_wheel_1, &motor_wheel_2, &motor_wheel_3, motor_steer_0, motor_steer_1,
+            motor_steer_2, motor_steer_3, &cmd, &power_control, &referee,
+            task_stack_depth,
+            typename ChassisType::ChassisParam{
+                .wheel_radius = param.chassis_param.wheel_radius,
+                .wheel_to_center = param.chassis_param.wheel_to_center,
+                .gravity_height = param.chassis_param.gravity_height,
+                .reduction_ratio = param.chassis_param.reduction_ratio,
+                .wheel_resistance = param.chassis_param.wheel_resistance,
+                .error_compensation = param.chassis_param.error_compensation,
+                .gravity = param.chassis_param.gravity,
+                .length = param.chassis_param.length,
+                .width = param.chassis_param.width,
+                .rotor_speed_scale = param.chassis_param.rotor_speed_scale,
+                .rotor_omega_min_scale = param.chassis_param.rotor_omega_min_scale,
+                .rotor_buffer_low_j = param.chassis_param.rotor_buffer_low_j,
+                .rotor_buffer_high_j = param.chassis_param.rotor_buffer_high_j,
+                .rotor_scale_lpf_alpha = param.chassis_param.rotor_scale_lpf_alpha},
+            param.pid_follow, param.pid_velocity_x, param.pid_velocity_y, param.pid_omega,
+            param.pid_wheel_speed_0, param.pid_wheel_speed_1, param.pid_wheel_speed_2,
+            param.pid_wheel_speed_3, param.pid_steer_angle_0, param.pid_steer_angle_1,
+            param.pid_steer_angle_2, param.pid_steer_angle_3, param.pid_steer_speed_0,
+            param.pid_steer_speed_1, param.pid_steer_speed_2, param.pid_steer_speed_3,
+            param.thread_priority,
+            ChassisTopicNames{.chassis_cmd = param.chassis_cmd_topic_name,
+                              .chassis_ref = param.chassis_ref_topic_name,
+                              .gimbal_euler = param.gimbal_euler_topic_name})),
         referee_(&referee)
   {
     auto callback = LibXR::Callback<uint32_t>::Create(
@@ -313,6 +323,21 @@ class Chassis
   void EventHandler(uint32_t event_id) { chassis_.SetMode(event_id); }
 
  private:
+  template <typename... Args>
+  static ChassisType MakeChassis(float steer_zero_0, float steer_zero_1,
+                                 float steer_zero_2, float steer_zero_3,
+                                 const Args&... args)
+  {
+    if constexpr (std::is_same_v<ChassisType, Helm>)
+    {
+      return ChassisType(args..., steer_zero_0, steer_zero_1, steer_zero_2, steer_zero_3);
+    }
+    else
+    {
+      return ChassisType(args...);
+    }
+  }
+
   ChassisType chassis_;
   LibXR::Event chassis_event_;
   Referee* referee_;

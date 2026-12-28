@@ -159,6 +159,10 @@ class Helm
    *                        Control thread priority.
    * @param topic_names 订阅的 Topic 名称。
    *                    Names of the subscribed Topics.
+   * @param steer_zero_0 左后舵向零点 (rad)。Rear left steering zero (rad).
+   * @param steer_zero_1 右后舵向零点 (rad)。Rear right steering zero (rad).
+   * @param steer_zero_2 右前舵向零点 (rad)。Front right steering zero (rad).
+   * @param steer_zero_3 左前舵向零点 (rad)。Front left steering zero (rad).
    */
   Helm(Motor* motor_wheel_0, Motor* motor_wheel_1, Motor* motor_wheel_2,
        Motor* motor_wheel_3, Motor* motor_steer_0, Motor* motor_steer_1,
@@ -179,8 +183,10 @@ class Helm
        LibXR::PID<float>::Param pid_steer_speed_2,
        LibXR::PID<float>::Param pid_steer_speed_3,
        LibXR::Thread::Priority thread_priority = LibXR::Thread::Priority::HIGH,
-       ChassisTopicNames topic_names = {})
+       ChassisTopicNames topic_names = {}, float steer_zero_0 = 0.0f,
+       float steer_zero_1 = 0.0f, float steer_zero_2 = 0.0f, float steer_zero_3 = 0.0f)
       : PARAM(chassis_param),
+        zero_{steer_zero_0, steer_zero_1, steer_zero_2, steer_zero_3},
         motor_wheel_0_(motor_wheel_0),
         motor_wheel_1_(motor_wheel_1),
         motor_wheel_2_(motor_wheel_2),
@@ -668,8 +674,7 @@ class Helm
   float target_omega_ = 0.0f;
 
   bool motor_reverse_[4]{false, false, false, false};
-  LibXR::CycleValue<float> zero_[4] = {3.07179666f, 1.46418476f, 1.54011679f,
-                                       3.59871912f};
+  LibXR::CycleValue<float> zero_[4];
   float current_yaw_ = 0.0f;
   float delta_yaw_ = 0.0f;
 

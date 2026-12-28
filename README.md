@@ -39,7 +39,7 @@ Spin (`ROTOR`) speed scaling (`Mecanum`, `Omni`): the larger the translation inp
 | 使用的 `chassis_param` | `wheel_radius`、`wheel_to_center`、`reduction_ratio`、`rotor_*` | 与 `Mecanum` 相同，另有 `length`、`width`、`gravity_height`、`gravity`（姿态前馈） | `reduction_ratio` |
 | 裁判系统 UI | 定时任务每 52 ms 绘制模式字符、辅助线与电容能量条 | 定时任务每 100 ms 绘制模式、AI 状态与电容能量 | 无 |
 
-`Mecanum` 与 `Omni` 的轮序（x 向右，y 向前）：wheel0 左前，wheel1 左后，wheel2 右后，wheel3 右前。`Mecanum` 的 `TRACK_START` 模式由履带（`motor_steer_0`）负责前后，麦轮提供横移与辅助，履带目标速度带斜坡，功率分配时优先分配给履带。`Helm` 的舵向零点取自 `Helm.hpp` 中的 `zero_` 数组。
+`Mecanum` 与 `Omni` 的轮序（x 向右，y 向前）：wheel0 左前，wheel1 左后，wheel2 右后，wheel3 右前。`Mecanum` 的 `TRACK_START` 模式由履带（`motor_steer_0`）负责前后，麦轮提供横移与辅助，履带目标速度带斜坡，功率分配时优先分配给履带。`Helm` 的轮序为左后、右后、右前、左前。
 
 | | `Mecanum` | `Omni` | `Helm` |
 | --- | --- | --- | --- |
@@ -50,7 +50,7 @@ Spin (`ROTOR`) speed scaling (`Mecanum`, `Omni`): the larger the translation inp
 | `chassis_param` used | `wheel_radius`, `wheel_to_center`, `reduction_ratio`, `rotor_*` | Same as `Mecanum`, plus `length`, `width`, `gravity_height`, `gravity` (attitude feedforward) | `reduction_ratio` |
 | Referee UI | Timer task every 52 ms draws the mode text, guide lines and capacitor energy bar | Timer task every 100 ms draws the mode, AI status and capacitor energy | None |
 
-Wheel numbering of `Mecanum` and `Omni` (x to the right, y forward): wheel0 front left, wheel1 rear left, wheel2 rear right, wheel3 front right. In the `TRACK_START` mode of `Mecanum` the track (`motor_steer_0`) drives forward and backward while the mecanum wheels provide lateral motion and assistance; the track target speed has a ramp, and the power allocation favors the track. The steering zero points of `Helm` come from the `zero_` array in `Helm.hpp`.
+Wheel numbering of `Mecanum` and `Omni` (x to the right, y forward): wheel0 front left, wheel1 rear left, wheel2 rear right, wheel3 front right. In the `TRACK_START` mode of `Mecanum` the track (`motor_steer_0`) drives forward and backward while the mecanum wheels provide lateral motion and assistance; the track target speed has a ramp, and the power allocation favors the track. The wheel order for `Helm` is rear left, rear right, front right, front left.
 
 ## 3. 构造接口 / Constructor
 
@@ -62,7 +62,9 @@ Chassis(Motor& motor_wheel_0, Motor& motor_wheel_1, Motor& motor_wheel_2,
         Motor& motor_wheel_3, Motor* motor_steer_0, Motor* motor_steer_1,
         Motor* motor_steer_2, Motor* motor_steer_3, CMD& cmd,
         PowerControl& power_control, Referee& referee, uint32_t task_stack_depth = 1536,
-        const Param& param = {...});  // 节选 / excerpt
+        const Param& param = {...},  // 节选 / excerpt
+        float steer_zero_0 = 0.0f, float steer_zero_1 = 0.0f,
+        float steer_zero_2 = 0.0f, float steer_zero_3 = 0.0f);
 ```
 
 模板参数：
@@ -98,6 +100,7 @@ Chassis(Motor& motor_wheel_0, Motor& motor_wheel_1, Motor& motor_wheel_2,
 - `param.chassis_cmd_topic_name`：订阅的底盘控制命令 Topic 名称，默认 `"chassis_cmd"`。
 - `param.chassis_ref_topic_name`：订阅的裁判系统底盘数据 Topic 名称，默认 `"chassis_ref"`。
 - `param.gimbal_euler_topic_name`：订阅的云台欧拉角 Topic 名称，默认 `"gimbal_euler"`，由 `Omni` 使用。
+- `steer_zero_0..3` 是 `Helm` 的四个舵向零点（rad），与 `motor_steer_0..3` 按下标对应，默认均为 `0.0f`。在 YAML 的 `args` 中紧接 `param` 依次填写四项。`Omni` 和 `Mecanum` 忽略这四项。旧配置可用 `xrobot sync` 补齐默认值，舵轮底盘需填写实车标定值。
 
 Template parameter:
 
@@ -132,6 +135,7 @@ Configuration parameters:
 - `param.chassis_cmd_topic_name`: name of the subscribed chassis command Topic, default `"chassis_cmd"`.
 - `param.chassis_ref_topic_name`: name of the subscribed referee chassis data Topic, default `"chassis_ref"`.
 - `param.gimbal_euler_topic_name`: name of the subscribed gimbal Euler angle Topic, default `"gimbal_euler"`, used by `Omni`.
+- `steer_zero_0..3` set the steering zeros for `Helm` in radians. Each defaults to `0.0f` and matches the corresponding `motor_steer_0..3` argument. List all four in order after `param` in YAML `args`. `Omni` and `Mecanum` ignore them. Use `xrobot sync` to add the defaults to older configurations, then enter the calibrated values for `Helm`.
 
 ## 4. Topic
 
@@ -218,6 +222,10 @@ modules:
           chassis_cmd_topic_name: "chassis_cmd"
           chassis_ref_topic_name: "chassis_ref"
           gimbal_euler_topic_name: "gimbal_euler"
+      - steer_zero_0: 0.0f
+      - steer_zero_1: 0.0f
+      - steer_zero_2: 0.0f
+      - steer_zero_3: 0.0f
 ```
 
 `motor_wheel_0..3` 取自 `QDU-Robomaster/RMMotor` 实例，`cmd` 取自 `QDU-Robomaster/CMD` 实例，`power_control` 取自 `QDU-Robomaster/PowerControl` 实例，`referee` 取自 `QDU-Robomaster/Referee` 实例，它们须在本实例之前列出。`Omni` 的 `motor_steer_0..3` 为 `nullptr`；带履带的 `Mecanum` 把 `motor_steer_0` 填为履带电机的实例或 `XR_REGISTER` 注册的对象；`Helm` 把 `motor_steer_0..3` 都填为舵向电机。`motor_steer_0..3` 是指针依赖，写成 `'&id'`。PID 为 C++ 表达式，使用指定初始化器，省略的字段取默认值。
