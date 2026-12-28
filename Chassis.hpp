@@ -6,19 +6,19 @@ module_description: 底盘控制模块：麦轮、全向轮与舵轮底盘的速
 depends:
 - id: xrobot-org/BMI088
   ref: same-or-dev
-- id: QDU-Robomaster/RMMotor
+- id: FHU-RoboMaster/RMMotor
   ref: same-or-dev
 - id: QDU-Robomaster/CMD
   ref: same-or-dev
-- id: xiaoshuaijie/PowerControl
+- id: FHU-RoboMaster/PowerControl
   ref: same-or-dev
 - id: QDU-Robomaster/Referee
   ref: same-or-dev
 - id: xrobot-org/MadgwickAHRS
   ref: same-or-dev
-- id: QDU-Robomaster/Motor
+- id: FHU-RoboMaster/Motor
   ref: same-or-dev
-- id: xiaoshuaijie/SuperPower
+- id: FHU-RoboMaster/SuperPower
   ref: same-or-dev
 === END MANIFEST === */
 // clang-format on

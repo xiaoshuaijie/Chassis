@@ -9,4 +9,4 @@ jobs:
     with:
       template-args: '["Mecanum"]'
       sources: |
-        https://xiaoshuaijie.github.io/jie-modules/index.yaml
+        https://raw.githubusercontent.com/FHU-RoboMaster/fhu-modules/main/index.yaml
