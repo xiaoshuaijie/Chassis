@@ -228,9 +228,9 @@ modules:
       - steer_zero_3: 0.0f
 ```
 
-`motor_wheel_0..3` 取自 `FHU-RoboMaster/RMMotor` 实例，`cmd` 取自 `QDU-Robomaster/CMD` 实例，`power_control` 取自 `FHU-RoboMaster/PowerControl` 实例，`referee` 取自 `QDU-Robomaster/Referee` 实例，它们须在本实例之前列出。`Omni` 的 `motor_steer_0..3` 为 `nullptr`；带履带的 `Mecanum` 把 `motor_steer_0` 填为履带电机的实例或 `XR_REGISTER` 注册的对象；`Helm` 把 `motor_steer_0..3` 都填为舵向电机。`motor_steer_0..3` 是指针依赖，写成 `'&id'`。PID 为 C++ 表达式，使用指定初始化器，省略的字段取默认值。
+`motor_wheel_0..3` 取自 `FHU-RoboMaster/RMMotor` 实例，`cmd` 取自 `FHU-RoboMaster/CMD` 实例，`power_control` 取自 `FHU-RoboMaster/PowerControl` 实例，`referee` 取自 `FHU-RoboMaster/Referee` 实例，它们须在本实例之前列出。`Omni` 的 `motor_steer_0..3` 为 `nullptr`；带履带的 `Mecanum` 把 `motor_steer_0` 填为履带电机的实例或 `XR_REGISTER` 注册的对象；`Helm` 把 `motor_steer_0..3` 都填为舵向电机。`motor_steer_0..3` 是指针依赖，写成 `'&id'`。PID 为 C++ 表达式，使用指定初始化器，省略的字段取默认值。
 
-`motor_wheel_0..3` are taken from `FHU-RoboMaster/RMMotor` instances, `cmd` from a `QDU-Robomaster/CMD` instance, `power_control` from a `FHU-RoboMaster/PowerControl` instance and `referee` from a `QDU-Robomaster/Referee` instance; they are listed before this instance. For `Omni`, `motor_steer_0..3` are `nullptr`; a `Mecanum` with a track sets `motor_steer_0` to the instance or the `XR_REGISTER` object of the track motor; `Helm` sets all of `motor_steer_0..3` to the steering motors. `motor_steer_0..3` are pointer dependencies written as `'&id'`. The PIDs are C++ expressions written as designated initializers, and omitted fields take their defaults.
+`motor_wheel_0..3` are taken from `FHU-RoboMaster/RMMotor` instances, `cmd` from a `FHU-RoboMaster/CMD` instance, `power_control` from a `FHU-RoboMaster/PowerControl` instance and `referee` from a `FHU-RoboMaster/Referee` instance; they are listed before this instance. For `Omni`, `motor_steer_0..3` are `nullptr`; a `Mecanum` with a track sets `motor_steer_0` to the instance or the `XR_REGISTER` object of the track motor; `Helm` sets all of `motor_steer_0..3` to the steering motors. `motor_steer_0..3` are pointer dependencies written as `'&id'`. The PIDs are C++ expressions written as designated initializers, and omitted fields take their defaults.
 
 ## 6. 依赖与硬件 / Dependencies and Hardware
 
@@ -238,9 +238,9 @@ modules:
 
 - `FHU-RoboMaster/Motor`：轮电机与舵向电机的接口。
 - `FHU-RoboMaster/RMMotor`：RoboMaster 电机的量程常量。
-- `QDU-Robomaster/CMD`：控制命令类型与 CMD 事件。
+- `FHU-RoboMaster/CMD`：控制命令类型与 CMD 事件。
 - `FHU-RoboMaster/PowerControl`：功率限制与电容能量。
-- `QDU-Robomaster/Referee`：裁判系统数据类型与 UI 绘制。
+- `FHU-RoboMaster/Referee`：裁判系统数据类型与 UI 绘制。
 - `FHU-RoboMaster/SuperPower`：超级电容电源模块，`Mecanum.hpp` 包含其头文件。
 - `xrobot-org/BMI088`、`xrobot-org/MadgwickAHRS`：云台 IMU 与姿态解算，`Omni` 订阅的云台姿态 Topic 由该类实例发布。
 - LibXR。
@@ -251,9 +251,9 @@ Dependencies:
 
 - `FHU-RoboMaster/Motor`: interface of the wheel and steering motors.
 - `FHU-RoboMaster/RMMotor`: range constants of the RoboMaster motors.
-- `QDU-Robomaster/CMD`: control command types and CMD events.
+- `FHU-RoboMaster/CMD`: control command types and CMD events.
 - `FHU-RoboMaster/PowerControl`: power limiting and capacitor energy.
-- `QDU-Robomaster/Referee`: referee data types and UI drawing.
+- `FHU-RoboMaster/Referee`: referee data types and UI drawing.
 - `FHU-RoboMaster/SuperPower`: supercapacitor power Module, whose header is included by `Mecanum.hpp`.
 - `xrobot-org/BMI088`, `xrobot-org/MadgwickAHRS`: gimbal IMU and attitude estimation; the gimbal attitude Topic subscribed by `Omni` is published by instances of these Modules.
 - LibXR.

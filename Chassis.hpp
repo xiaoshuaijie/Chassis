@@ -8,11 +8,11 @@ depends:
   ref: same-or-dev
 - id: FHU-RoboMaster/RMMotor
   ref: same-or-dev
-- id: QDU-Robomaster/CMD
+- id: FHU-RoboMaster/CMD
   ref: same-or-dev
 - id: FHU-RoboMaster/PowerControl
   ref: same-or-dev
-- id: QDU-Robomaster/Referee
+- id: FHU-RoboMaster/Referee
   ref: same-or-dev
 - id: xrobot-org/MadgwickAHRS
   ref: same-or-dev
